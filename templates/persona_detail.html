@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ persona.name }} - AI Persona Platform{% endblock %}
+
+{% block content %}
+<div class="persona-detail">
+    <div class="back-link">
+        <a href="{{ url_for('index') }}">← Terug naar overzicht</a>
+    </div>
+    
+    <div class="persona-header-detail">
+        <h1>
+            {{ persona.name }}
+            {% if persona.verified %}
+            <span class="verified-large" title="Geverifieerd">✓ Geverifieerd</span>
+            {% endif %}
+        </h1>
+        <span class="category-badge-large">{{ persona.category }}</span>
+    </div>
+    
+    <div class="persona-main-stats">
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+                <div class="stat-value-large">
+                    {% if persona.average_rating > 0 %}
+                        {{ "%.1f"|format(persona.average_rating) }}/5
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+                <div class="stat-label">Gemiddelde Rating</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-info">
+                <div class="stat-value-large" id="like-count">{{ persona.like_count }}</div>
+                <div class="stat-label">Likes</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-info">
+                <div class="stat-value-large">{{ persona.review_count }}</div>
+                <div class="stat-label">Reviews</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="persona-description">
+        <h2>Beschrijving</h2>
+        <p>{{ persona.description }}</p>
+    </div>
+    
+    <div class="like-section">
+        <button class="btn btn-like" id="like-btn" onclick="toggleLike({{ persona.id }})">
+            ❤️ Like deze persona
+        </button>
+    </div>
+    
+    <div class="reviews-section">
+        <h2>Reviews ({{ persona.review_count }})</h2>
+        
+        <div class="add-review">
+            <h3>Schrijf een review</h3>
+            <form method="POST" action="{{ url_for('add_review', persona_id=persona.id) }}">
+                <div class="form-group">
+                    <label for="author">Naam:</label>
+                    <input type="text" id="author" name="author" placeholder="Jouw naam" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="rating">Rating:</label>
+                    <select id="rating" name="rating" required>
+                        <option value="5">⭐⭐⭐⭐⭐ (5 sterren)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 sterren)</option>
+                        <option value="3" selected>⭐⭐⭐ (3 sterren)</option>
+                        <option value="2">⭐⭐ (2 sterren)</option>
+                        <option value="1">⭐ (1 ster)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="comment">Jouw review:</label>
+                    <textarea id="comment" name="comment" rows="4" placeholder="Deel je ervaring met deze AI persona..." required></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Review Plaatsen</button>
+            </form>
+        </div>
+        
+        <div class="reviews-list">
+            {% if persona.reviews %}
+                {% for review in persona.reviews|reverse %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <span class="review-author">{{ review.author }}</span>
+                        <span class="review-rating">{{ "⭐" * review.rating }}</span>
+                    </div>
+                    <p class="review-comment">{{ review.comment }}</p>
+                    <span class="review-date">{{ review.created_at.strftime('%d-%m-%Y') }}</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-reviews">Nog geen reviews. Wees de eerste om een review te plaatsen!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleLike(personaId) {
+    fetch(`/persona/${personaId}/like`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('like-count').textContent = data.like_count;
+        const btn = document.getElementById('like-btn');
+        if (data.action === 'liked') {
+            btn.textContent = '💔 Unlike deze persona';
+            btn.classList.add('liked');
+        } else {
+            btn.textContent = '❤️ Like deze persona';
+            btn.classList.remove('liked');
+        }
+    });
+}
+</script>
+{% endblock %}

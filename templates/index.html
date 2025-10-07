@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="filters">
+    <div class="filter-group">
+        <label>Sorteren:</label>
+        <a href="?sort=ranking&category={{ current_category }}" class="{% if current_sort == 'ranking' %}active{% endif %}">Ranking</a>
+        <a href="?sort=likes&category={{ current_category }}" class="{% if current_sort == 'likes' %}active{% endif %}">Likes</a>
+        <a href="?sort=reviews&category={{ current_category }}" class="{% if current_sort == 'reviews' %}active{% endif %}">Reviews</a>
+    </div>
+    
+    <div class="filter-group">
+        <label>Categorie:</label>
+        <a href="?sort={{ current_sort }}&category=all" class="{% if current_category == 'all' %}active{% endif %}">Alle</a>
+        {% for cat in categories %}
+        <a href="?sort={{ current_sort }}&category={{ cat }}" class="{% if current_category == cat %}active{% endif %}">{{ cat }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="personas-grid">
+    {% for persona in personas %}
+    <div class="persona-card">
+        <div class="persona-header">
+            <h2>
+                <a href="{{ url_for('persona_detail', persona_id=persona.id) }}">{{ persona.name }}</a>
+                {% if persona.verified %}
+                <span class="verified" title="Geverifieerd">✓</span>
+                {% endif %}
+            </h2>
+            <span class="category-badge">{{ persona.category }}</span>
+        </div>
+        
+        <p class="description">{{ persona.description }}</p>
+        
+        <div class="persona-stats">
+            <div class="stat">
+                <span class="stat-label">Rating:</span>
+                <span class="stat-value">
+                    {% if persona.average_rating > 0 %}
+                        {{ "⭐" * (persona.average_rating|round|int) }}
+                        {{ "%.1f"|format(persona.average_rating) }}
+                    {% else %}
+                        Nog geen ratings
+                    {% endif %}
+                </span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Likes:</span>
+                <span class="stat-value">❤️ {{ persona.like_count }}</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Reviews:</span>
+                <span class="stat-value">💬 {{ persona.review_count }}</span>
+            </div>
+        </div>
+        
+        <div class="persona-actions">
+            <a href="{{ url_for('persona_detail', persona_id=persona.id) }}" class="btn btn-primary">Bekijk Details</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not personas %}
+<div class="empty-state">
+    <p>Geen persona's gevonden.</p>
+</div>
+{% endif %}
+{% endblock %}
